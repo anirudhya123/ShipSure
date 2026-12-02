@@ -1,0 +1,39 @@
+{
+    "model": "HistGradientBoostingClassifier",
+    "experiment": "with_delivery_promise_lead_time",
+    "prediction_point": "order approval",
+    "split_method": "chronological",
+    "cutoff_timestamp": "2018-05-26 19:38:18",
+    "training_rows": 77114,
+    "testing_rows": 19280,
+    "predictor_count": 76,
+    "new_features": [
+        "estimated_lead_days_from_purchase",
+        "estimated_lead_days_from_approval"
+    ],
+    "training_late_rate": 0.07600435718546568,
+    "testing_late_rate": 0.034802904564315354,
+    "dummy_average_precision": 0.034802904564315354,
+    "previous_average_precision": 0.033375632153378035,
+    "average_precision": 0.07786420024069955,
+    "roc_auc": 0.6843665056705812,
+    "brier_score": 0.03605036287533931,
+    "dummy_brier_score": 0.03528922209629541,
+    "mean_predicted_risk": 0.07369345705696574,
+    "precision_at_0_50": 1.0,
+    "recall_at_0_50": 0.0014903129657228018,
+    "f1_at_0_50": 0.002976190476190476,
+    "confusion_matrix": [
+        [
+            18609,
+            0
+        ],
+        [
+            670,
+            1
+        ]
+    ],
+    "threshold": 0.5,
+    "iterations_completed": 250,
+    "random_state": 42
+}

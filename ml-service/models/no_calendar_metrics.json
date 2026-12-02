@@ -1,0 +1,39 @@
+{
+    "model": "RandomForestClassifier",
+    "experiment": "without_purchase_approval_month_and_year",
+    "class_weight": null,
+    "prediction_point": "order approval",
+    "split_method": "chronological",
+    "cutoff_timestamp": "2018-05-26 19:38:18",
+    "training_rows": 77114,
+    "testing_rows": 19280,
+    "predictor_count": 70,
+    "removed_features": [
+        "purchase_month",
+        "approval_month",
+        "purchase_year",
+        "approval_year"
+    ],
+    "dummy_average_precision": 0.034802904564315354,
+    "original_unweighted_average_precision": 0.03228046312583612,
+    "average_precision": 0.03208886394153286,
+    "roc_auc": 0.4299074394638942,
+    "brier_score": 0.03923519553539026,
+    "dummy_brier_score": 0.03528922209629541,
+    "mean_predicted_risk": 0.08792292268149321,
+    "precision_at_0_50": 0.0,
+    "recall_at_0_50": 0.0,
+    "f1_at_0_50": 0.0,
+    "confusion_matrix": [
+        [
+            18609,
+            0
+        ],
+        [
+            671,
+            0
+        ]
+    ],
+    "threshold": 0.5,
+    "random_state": 42
+}

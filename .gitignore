@@ -1,0 +1,60 @@
+# ==============================
+# DATASETS - NEVER COMMIT RAW DATA
+# ==============================
+data/raw/*
+data/interim/*
+data/processed/*
+
+# ==============================
+# PYTHON
+# ==============================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==============================
+# ENVIRONMENT VARIABLES / SECRETS
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# .NET / VISUAL STUDIO
+# ==============================
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.cache
+
+# ==============================
+# NODE.JS / REACT
+# ==============================
+node_modules/
+dist/
+build/
+coverage/
+npm-debug.log*
+
+# ==============================
+# IDE / OPERATING SYSTEM
+# ==============================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# LOGS
+# ==============================
+*.log
