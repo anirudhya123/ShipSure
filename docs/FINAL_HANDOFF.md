@@ -1,81 +1,50 @@
-# ShipSure — Final Handoff Checklist
+# ShipSure — Final Handoff
 
-**Release target:** Local portfolio MVP close-out
-**Documentation version:** 1.4
-**Date:** 2026-12-02
+**Release:** Documentation v1.5 — Live Deployment Close-out  
+**Date:** 3 December 2026  
+**Status:** Portfolio MVP deployed; planned scope closed
 
-## 1. Scope is frozen
+## 1. Links
 
-The project demonstrates the following complete workflow:
+- Live dashboard: https://shipsure-dashboard-anirudhya.onrender.com
+- GitHub repository: https://github.com/anirudhya123/ShipSure
+- Render dashboard: https://dashboard.render.com/
 
-1. A user enters order and item details in the React dashboard.
-2. React submits the order to ASP.NET Core.
-3. ASP.NET Core forwards it to FastAPI.
-4. FastAPI builds the model's 76 ordered predictors from static Olist reference data and runs the packaged estimator.
-5. ASP.NET Core persists the prediction outcome to Supabase PostgreSQL.
-6. React displays the result and refreshes prediction history.
+Service URLs:
 
-The backend also exposes Olist customer/product/seller search and sample-order endpoints. They have been tested independently but have not been connected to the React form. Do not extend the project further just to add more features to this release.
+- ASP.NET Core API: https://shipsure-api-anirudhya.onrender.com
+- FastAPI ML service: https://shipsure-ml-anirudhya.onrender.com
 
-## 2. Final local verification
+## 2. What the project demonstrates
 
-Start the three VS Code services with `ShipSure: Start All`. From a separate PowerShell terminal at the repository root, run:
+- C# and ASP.NET Core Web API development on .NET 10.
+- Python machine-learning inference using scikit-learn.
+- Order-level feature engineering with historical seller and geography references.
+- API-to-API integration between .NET and FastAPI.
+- PostgreSQL persistence using EF Core and Npgsql.
+- React and TypeScript dashboard development.
+- Service deployment with Render and managed database hosting with Supabase.
+- End-to-end validation of prediction creation and retrieval.
 
-```powershell
-.\ml-service\.venv\Scripts\Activate.ps1
-python -m py_compile .\ml-service\app\main.py .\ml-service\app\reference_data.py
-python .\ml-service\scripts\test_aspnet_order_integration.py
-```
+## 3. Operational checklist
 
-Then run frontend checks:
+- Keep the GitHub repository as the source of truth.
+- Keep database connection strings and any other credentials in Render's private environment configuration; never place them in README files, screenshots, or commits.
+- Check Render service events/logs after a deployment.
+- Test the dashboard and health endpoints after deployment or environment changes.
+- If the Supabase password is rotated, update the ASP.NET service environment variable and redeploy/restart the service.
+- Remember that free hosting may cold-start after inactivity.
 
-```powershell
-Push-Location .\frontend
-npm run lint
-npm run build
-Pop-Location
-```
+## 4. Resume/project presentation
 
-After the API integration test completes, stop the ASP.NET Core process/task and run:
+Suggested description:
 
-```powershell
-dotnet build .\backend\ShipSure.Api\ShipSure.Api.csproj
-```
+> Built and deployed ShipSure, a full-stack delivery-risk prediction platform integrating a 76-feature scikit-learn model with a FastAPI inference service, ASP.NET Core 10 API, React dashboard, and Supabase PostgreSQL. Implemented order-level inference, reference validation, prediction history, and cloud deployment on Render.
 
-The API process must be stopped first if Windows reports that `ShipSure.Api.exe` is in use. No database migration is expected for this close-out.
+Suggested caveat when discussing the model:
 
-## 3. Git and secret hygiene
+> The model was evaluated on historical Brazilian e-commerce data from 2016–2018. Its validation metrics are moderate, and it is presented as a portfolio prototype rather than a production-validated logistics model.
 
-Before pushing the repository:
+## 5. Scope closure
 
-- Confirm `.env`, `.venv`, `node_modules`, build outputs, local secrets, raw Olist data, processed personal/large datasets, and local user-specific configuration are excluded by `.gitignore`.
-- Confirm the Supabase connection string/password exists only in local .NET User Secrets and is not staged.
-- Confirm `data/raw/` contents are not staged. The dataset is third-party source material and should not be committed as a bundled private copy.
-- Review `git status --short` and inspect staged files with `git diff --cached --stat` and `git diff --cached` before committing.
-- Do not commit generated database exports, credentials, or local environment files.
-
-## 4. Portfolio presentation
-
-Capture screenshots from the working dashboard: the overall dashboard with service health/history, the order-entry form, and one saved prediction result. Use the historical sample order and make clear that it is a demo on old Brazilian marketplace data.
-
-Suggested repository description:
-
-> Full-stack delivery-risk prediction demo using React, ASP.NET Core, FastAPI, scikit-learn, and Supabase PostgreSQL. Implements order-level feature generation, prediction persistence, and a dashboard using the historical Olist dataset.
-
-Suggested topics: `aspnet-core`, `dotnet`, `fastapi`, `scikit-learn`, `react`, `typescript`, `postgresql`, `machine-learning`, `logistics`, `full-stack`.
-
-## 5. Claims and limitations to keep visible
-
-- Dataset: Olist Brazilian e-commerce marketplace data from 2016–2018.
-- Model: experimental; HistGradientBoostingClassifier; 76 engineered predictors.
-- Validation metrics recorded in `ML_DOCUMENTATION.md`: average precision 0.1211, ROC-AUC 0.6765, Brier score 0.0550. These results are modest and do not establish operational suitability.
-- The probability output must not be described as calibrated.
-- The model has not been validated for Indian logistics or current operational data.
-- Estimated-delivery feature point-in-time availability remains a caveat.
-- Olist reference indexes are static demo data; reference endpoints are not a live catalogue.
-- Authentication, authorization, production deployment, and operational monitoring are not implemented.
-- Prediction records store outcomes/metadata, not full input snapshots.
-
-## 6. Finish
-
-Once the final local checks pass, commit the source and documentation, push the repository, add the screenshots, and stop the local services. Treat the project as completed. Any future deployment, live data, model research, or production security work should be a separate project decision—not an open-ended extension of this MVP.
+The planned project is complete. Do not add features merely to make the project larger. Further changes should be limited to verified defects, dependency/security maintenance, or necessary hosting configuration changes.

@@ -1,48 +1,58 @@
 # ShipSure — Dataset Profile
 
-**Last updated:** 2026-11-28
+## 1. Source
 
-## Source
+Brazilian E-Commerce Public Dataset by Olist: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
 
-The project uses the public Brazilian Olist e-commerce dataset. The source archive contains nine CSV files covering customers, geolocation, order items, payments, reviews, orders, products, sellers, and related product/category translation data.
+The dataset represents Brazilian e-commerce activity from 2016–2018. It contains order, customer, product, seller, item, payment, review, and geographic information across its source CSV files.
 
-The data represents historical marketplace activity from approximately 2016–2018. It is not a current India logistics dataset.
+See the root `DATA_LICENSE.md` for attribution and licence information.
 
-## Processed modelling table
+## 2. Modelling cohort
 
-File: `data/processed/shipsure_master_dataset.csv`
+The prepared eligible cohort contains 96,394 orders:
 
-| Property | Current value |
+| Class | Orders | Share |
+|---|---:|---:|
+| Late | 6,532 | 6.78% |
+| On time | 89,862 | 93.22% |
+| Total | 96,394 | 100% |
+
+The target represents whether the actual delivery calendar date is later than the estimated delivery calendar date. Orders without the required outcome information are not part of this eligible cohort.
+
+## 3. Chronological evaluation context
+
+The recorded chronological partition contains:
+
+| Partition | Rows |
 |---|---:|
-| Rows | 96,394 |
-| Columns | 78 |
-| Order identifier | 1 |
-| Predictor columns | 76 |
-| Target column | `is_late` |
-| Late orders | 6,532 |
-| On-time / early orders | 89,862 |
+| Train | 77,114 |
+| Test / later partition | 19,280 |
+| Total | 96,394 |
 
-The model artifact stores the 76 predictor names and their expected order.
+Recorded cutoff: `2018-05-26 19:38:18`.
 
-## Target definition
+Use the metrics in `ML_DOCUMENTATION.md` as historical validation results. They should not be represented as a guarantee of generalization to a different geography, time period, or operating environment.
 
-An order is labelled late when its actual delivery calendar date is later than its estimated delivery calendar date. Delivery on the same calendar date is considered on time, even if the timestamps differ.
+## 4. Reference data required at inference time
 
-Only delivered orders can be assigned this actual-vs-estimated delivery outcome under the current target construction. This restriction can introduce selection bias and should be considered when interpreting model results.
+The current inference builder reads five raw CSV files and one derived processed reference:
 
-## Feature availability concern
+| Relative path | Approximate size at packaging |
+|---|---:|
+| `data/raw/olist_orders_dataset.csv` | 16.84 MB |
+| `data/raw/olist_order_items_dataset.csv` | 14.72 MB |
+| `data/raw/olist_customers_dataset.csv` | 8.62 MB |
+| `data/raw/olist_products_dataset.csv` | 2.27 MB |
+| `data/raw/olist_sellers_dataset.csv` | 0.17 MB |
+| `data/processed/geolocation_reference.csv` | 2.08 MB |
+| **Total** | **Approximately 44.70 MB** |
 
-The current feature set includes estimated lead-time fields such as `estimated_lead_days_from_purchase` and `estimated_lead_days_from_approval`. The source data does not provide a reliable estimate-created/updated timestamp to establish exactly when the estimate became available. As a result, point-in-time leakage risk remains unresolved. A production-intended model would need a feature-availability audit and potentially revised feature definitions.
+Other original source files and intermediate analysis tables are not required by the deployed runtime feature builder and were not included in the selected inference package.
 
-## Data handling
+## 5. Important interpretation limits
 
-- Keep original source files in `data/raw/` and excluded from Git.
-- Treat derived datasets as reproducible artifacts; do not publish raw source data without checking the dataset license and attribution rules.
-- The dataset's Brazilian geography and historical time period limit external validity.
-- The dataset is suitable for a portfolio experiment, not proof of performance on current delivery networks.
-
-## Relationship to application persistence and frontend
-
-The current application stores prediction outcomes and provenance in Supabase PostgreSQL. It does not store the source dataset row or the 76 engineered model inputs in `prediction_records`. A saved prediction therefore should not be interpreted as a persisted copy of the original Olist record.
-
-The React dashboard currently presents stored prediction outcomes from the latest-history API response. It does not expose raw Olist records, raw source CSVs, or the model's feature matrix to end users. The frontend's dashboard statistics are computed over the most recent 20 saved prediction records returned by the API, not the complete dataset and not the model validation set.
+- The data is historical and Brazil-specific.
+- Reference information is static and reflects the source period.
+- A real-world deployment would require current, representative operational data and a fresh evaluation process.
+- The project is a portfolio demonstration; it does not claim live logistics coverage or business impact.
