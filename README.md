@@ -1,294 +1,82 @@
-﻿
+﻿# ShipSure
+### ML-Powered Delivery Risk Prediction and Logistics Intelligence Platform
 
-# ShipSure
+ShipSure is a full-stack machine learning application that predicts
+the risk of late e-commerce deliveries using historical order,
+product, customer, seller and geographic information.
 
+## Architecture
 
+- **Frontend:** React, TypeScript, Vite
+- **Backend:** ASP.NET Core 10 Web API
+- **Machine Learning:** Python, Scikit-learn, Pandas, NumPy
+- **ML API:** FastAPI
+- **Database:** Supabase PostgreSQL
+- **ORM:** Entity Framework Core
+- **Hosting:** Render
 
-ML-Powered Delivery Risk Prediction and Logistics Intelligence Platform.
+React communicates with ASP.NET Core, which forwards order-level
+inference requests to the Python ML service. Prediction results
+are persisted in PostgreSQL.
 
+## Key Features
 
+- Order-level delivery risk prediction
+- 76-feature inference pipeline
+- Historical seller performance and geographic features
+- Product-seller relationship validation
+- Customer, product and seller reference APIs
+- Prediction history and individual prediction retrieval
+- Application, ML service and database health checks
 
-## 1. Project Overview
+## Machine Learning
 
+The final model uses `HistGradientBoostingClassifier`.
 
+| Metric | Validation result |
+|---|---:|
+| Average Precision | 0.1211 |
+| ROC-AUC | 0.6765 |
+| Brier Score | 0.0550 |
+| Features | 76 |
+| Risk threshold | 0.13568 |
 
-ShipSure is a full-stack software application designed to
+The model predicts late delivery when the actual delivery date
+falls after the estimated delivery date.
 
-identify e-commerce orders that may experience delivery delays.
+The threshold was selected for a nominal 10% high-risk review queue
+on validation data.
 
+These results are historical validation results, not a guarantee
+of performance on future or different logistics datasets.
 
+## Dataset
 
-The project combines backend engineering and machine learning
-
-to transform historical shipment data into actionable delivery
-
-risk predictions.
-
-
-
-The goal is to help logistics operators identify potentially
-
-problematic orders before shipment dispatch.
-
-
-
-## 2. Problem Statement
-
-
-
-E-commerce businesses often discover delivery delays only
-
-after an order has already entered the delivery process.
-
-
-
-Late deliveries can lead to:
-
-
-
-\- Customer dissatisfaction.
-
-\- Order cancellations and refunds.
-
-\- Increased customer support workload.
-
-\- Reduced customer retention.
-
-\- Operational inefficiencies.
-
-
-
-ShipSure aims to identify potential delivery risks early
-
-using historical order and shipment information.
-
-
-
-## 3. Core Objectives
-
-
-
-\- Develop a machine learning classification model.
-
-\- Predict whether an eligible order is likely to be delivered late.
-
-\- Build a RESTful backend using ASP.NET Core.
-
-\- Integrate a separate Python machine learning service.
-
-\- Store application and prediction data in PostgreSQL.
-
-\- Build a dashboard for shipment risk analysis.
-
-\- Evaluate model performance using appropriate ML metrics.
-
-
-
-## 4. Technology Stack
-
-
-
-| Component | Technology |
-
-|---|---|
-
-| Backend | C# / ASP.NET Core |
-
-| Framework | .NET 10 |
-
-| Machine Learning | Python |
-
-| ML Libraries | Pandas, NumPy, Scikit-learn |
-
-| ML Service | FastAPI |
-
-| Database | PostgreSQL |
-
-| ORM | Entity Framework Core |
-
-| Frontend | React / TypeScript |
-
-| Version Control | Git |
-
-
-
-## 5. Dataset
-
-
-
-Initial dataset:
-
-
-
-Brazilian E-Commerce Public Dataset by Olist.
-
-
-
-Source:
+Source: Brazilian E-Commerce Public Dataset by Olist.
 
 https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
 
-
-
-The dataset contains historical e-commerce orders,
-
-customers, sellers, products, payments and delivery records.
-
-
-
-The original dataset will remain locally stored and
-
-will not be committed to the Git repository.
-
-
-
-## 6. Machine Learning Approach
-
-
-
-The initial ML task is binary classification:
-
-
-
-\- Late delivery
-
-\- On-time delivery
-
-
-
-Candidate algorithms:
-
-
-
-\- Logistic Regression
-
-\- Random Forest
-
-\- Gradient Boosting / CatBoost
-
-
-
-Model selection will be based on actual experimental
-
-results rather than assumptions.
-
-
-
-Evaluation will include:
-
-
-
-\- Precision
-
-\- Recall
-
-\- F1-score
-
-\- PR-AUC
-
-\- Brier Score
-
-
-
-No model performance claims will be made until
-
-the model has been trained and evaluated.
-
-
-
-## 7. Project Architecture
-
-
-
-The planned application consists of:
-
-
-
-1\. React frontend.
-
-2\. ASP.NET Core backend.
-
-3\. Python-based ML service.
-
-4\. PostgreSQL database.
-
-
-
-The backend and ML service will communicate
-
-through HTTP APIs.
-
-
-
-## 8. Development Status
-
-
-
-Current stage: Initial repository setup.
-
-
-
-Completed:
-
-\- Development environment audit.
-
-\- Python 3.14 installation.
-
-\- Initial project directory structure.
-
-\- Git repository initialization.
-
-\- Initial .gitignore configuration.
-
-
-
-Pending:
-
-\- Project documentation.
-
-\- Python virtual environment.
-
-\- ML data exploration pipeline.
-
-\- ASP.NET Core solution.
-
-\- ML model development.
-
-\- Frontend development.
-
-\- Service integration.
-
-
-
-## 9. Development Principles
-
-
-
-\- Keep backend and ML responsibilities separate.
-
-\- Prevent data leakage during model development.
-
-\- Use chronological model evaluation.
-
-\- Maintain reproducible experiments.
-
-\- Document important technical decisions.
-
-\- Never invent model performance or business impact.
-
-\- Verify features before marking them complete.
-
-
-
-## 10. Project Status
-
-
-
-ShipSure is currently under development.
-
-The application and machine learning model
-
-are not yet implemented.
-
-
-
+The project uses historical Brazilian e-commerce data from
+2016–2018. Selected inference reference files are included in
+the repository because the feature builder requires them at runtime.
+
+Dataset attribution and licence information:
+[DATA_LICENSE.md](DATA_LICENSE.md)
+
+## Project Structure
+
+```text
+ShipSure/
+├── backend/
+│   └── ShipSure.Api/
+├── frontend/
+├── ml-service/
+│   ├── app/
+│   ├── models/
+│   └── scripts/
+├── data/
+│   ├── raw/
+│   └── processed/
+├── docs/
+├── DATA_LICENSE.md
+└── render.yaml
