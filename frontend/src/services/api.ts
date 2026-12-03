@@ -1,4 +1,3 @@
-
 export interface ApiHealth {
   application: string;
   service: string;
@@ -51,6 +50,17 @@ export interface OrderPredictionPayload {
   }[];
 }
 
+// Render supplies the API hostname without https://.
+// Locally, the empty value preserves the Vite /api proxy.
+const configuredApiBaseUrl =
+  import.meta.env.VITE_API_BASE_URL?.trim() ?? '';
+
+const API_BASE_URL = configuredApiBaseUrl
+  ? `${
+      /^https?:\/\//i.test(configuredApiBaseUrl) ? '' : 'https://'
+    }${configuredApiBaseUrl.replace(/\/+$/, '')}`
+  : '';
+
 async function getErrorMessage(response: Response): Promise<string> {
   const fallback = `Request failed with status ${response.status}`;
 
@@ -91,7 +101,7 @@ async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
       Accept: 'application/json',

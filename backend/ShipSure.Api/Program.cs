@@ -4,10 +4,9 @@ using ShipSure.Api.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-
 builder.Services.AddOpenApi();
 
-// PostgreSQL database configuration.
+// PostgreSQL connection.
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
@@ -16,29 +15,56 @@ var connectionString =
 builder.Services.AddDbContext<ShipSureDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// React development CORS policy.
+// CORS: local development plus the deployed React dashboard.
+var allowedOrigins = new List<string>
+{
+    "http://localhost:5173",
+    "http://127.0.0.1:5173"
+};
+
+var frontendOrigin = builder.Configuration["Frontend:Origin"];
+
+if (!string.IsNullOrWhiteSpace(frontendOrigin))
+{
+    if (!frontendOrigin.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+        && !frontendOrigin.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+    {
+        frontendOrigin = $"https://{frontendOrigin}";
+    }
+
+    allowedOrigins.Add(frontendOrigin.TrimEnd('/'));
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactDevelopment", policy =>
     {
         policy
-            .WithOrigins(
-                "http://localhost:5173",
-                "http://127.0.0.1:5173")
+            .WithOrigins(allowedOrigins.Distinct(StringComparer.OrdinalIgnoreCase).ToArray())
             .WithMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
             .WithHeaders("Content-Type", "Authorization");
     });
 });
 
-// Python ML service HTTP client.
+// FastAPI URL. Render supplies its external hostname without a scheme.
+var mlServiceBaseUrl =
+    builder.Configuration["MLService:BaseUrl"]
+    ?? throw new InvalidOperationException(
+        "MLService:BaseUrl is missing.");
+
+if (!mlServiceBaseUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+    && !mlServiceBaseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+{
+    mlServiceBaseUrl = $"https://{mlServiceBaseUrl}";
+}
+
+var mlTimeoutSeconds =
+    builder.Configuration.GetValue<int?>("MLService:TimeoutSeconds") ?? 120;
+
 builder.Services.AddHttpClient("MLService", client =>
 {
-    var baseUrl = builder.Configuration["MLService:BaseUrl"]
-        ?? throw new InvalidOperationException(
-            "MLService:BaseUrl is missing.");
-
-    client.BaseAddress = new Uri(baseUrl);
-    client.Timeout = TimeSpan.FromSeconds(30);
+    client.BaseAddress = new Uri(mlServiceBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(mlTimeoutSeconds);
 });
 
 var app = builder.Build();
@@ -48,10 +74,9 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
+// Render terminates public HTTPS at its load balancer.
+// The application receives HTTP internally.
 app.UseCors("ReactDevelopment");
-
 app.UseAuthorization();
 
 app.MapControllers();
